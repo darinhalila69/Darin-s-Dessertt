@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Darin's Dessert — Sweet moments in every bite</title>
+  <style>
+    :root{
+      --yellow:#FFD54A;
+      --accent:#FFB300;
+      --text:#222;
+      --muted:#666;
+      --radius:12px;
+    }
+    body{
+      margin:0;
+      font-family:"Times New Roman", Arial, serif;
+      background:#fff;
+      color:var(--text);
+    }
+    .container{max-width:980px;margin:auto;padding:20px;}
+
+    header{
+      display:flex;justify-content:space-between;align-items:center;
+      background:var(--yellow);
+      padding:18px;border-radius:14px;
+    }
+    .logo{
+      width:60px;height:60px;border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--yellow));
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;font-weight:bold;font-size:20px;
+    }
+    .grid{
+      display:grid;gap:18px;margin-top:20px;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    }
+    .card{
+      padding:14px;background:#fff;border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    }
+    .thumb{
+      height:150px;border-radius:10px;
+      background:#FFE082;display:flex;align-items:center;justify-content:center;
+      font-weight:bold;color:#6b4a00;
+    }
+    button{
+      cursor:pointer;border:none;border-radius:10px;
+      padding:10px 12px;font-weight:600;
+    }
+    .add{background:var(--accent);color:#fff;}
+
+    /* Floating Cart */
+    .cart-btn{
+      position:fixed;right:18px;bottom:18px;
+      background:var(--accent);color:#fff;
+      padding:12px 18px;border-radius:999px;
+      display:flex;gap:8px;align-items:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.2);
+      cursor:pointer;z-index:999;
+    }
+    .cart-count{
+      background:#fff;color:var(--accent);
+      padding:4px 8px;border-radius:999px;font-weight:bold;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,0.45);
+      display:none;align-items:center;justify-content:center;z-index:1000;
+    }
+    .modal{
+      background:#fff;width:95%;max-width:560px;
+      border-radius:14px;padding:16px;
+    }
+    input,select,textarea{
+      width:100%;padding:10px;border:1px solid #ddd;
+      border-radius:10px;margin:8px 0;font-family:"Times New Roman", Arial;
+    }
+    .btn-primary{background:var(--accent);color:#fff;font-weight:bold;}
+    .btn-ghost{background:#fff;border:1px solid #ddd;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div class="logo">DD</div>
+        <div>
+          <h2 style="margin:0">Darin's Dessert</h2>
+          <small>sweet moments in every bite</small>
+        </div>
+      </div>
+    </header>
+
+    <h2 style="margin-top:20px">Produk</h2>
+    <div class="grid" id="products">
+      <div class="card">
+        <div class="thumb">Mixed Cookies Box</div>
+        <h3>Mixed Cookies Box</h3>
+        <p><b>Rp 45.000</b></p>
+        <button class="add" onclick="addToCart('Mixed Cookies Box',45000)">Tambah ke Keranjang</button>
+      </div>
+
+      <div class="card">
+        <div class="thumb">Brownies Bites</div>
+        <h3>Brownies Bites</h3>
+        <p><b>Rp 35.000</b></p>
+        <button class="add" onclick="addToCart('Brownies Bites',35000)">Tambah ke Keranjang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating cart button -->
+  <div class="cart-btn" onclick="openCart()">
+    Keranjang <span class="cart-count" id="cartCount">0</span>
+  </div>
+
+  <!-- Modal Cart -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <h2>Keranjang</h2>
+      <div id="cartItems"></div>
+      <h3>Total: <span id="totalPrice">Rp 0</span></h3>
+      <button class="btn-primary" onclick="openOrderForm()">Lanjut Pesan</button>
+      <button class="btn-ghost" onclick="closeCart()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Modal Order Form -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <h2>Form Pemesanan</h2>
+      <input id="nama" placeholder="Nama lengkap" />
+      <input id="alamat" placeholder="Alamat lengkap" />
+      <select id="pembayaran">
+        <option value="COD">COD</option>
+        <option value="Transfer">Transfer</option>
+      </select>
+      <button class="btn-primary" onclick="sendWA()">Pesan via WA</button>
+      <button class="btn-ghost" onclick="closeOrder()">Batal</button>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+
+    function addToCart(name, price){
+      cart.push({name, price});
+      document.getElementById('cartCount').innerText = cart.length;
+      alert(name + " ditambahkan ke keranjang!");
+    }
+
+    function openCart(){
+      let list = "";
+      cart.forEach((item,i)=>{
+        list += `<p>${item.name} - Rp ${item.price.toLocaleString()}</p>`;
+      });
+      document.getElementById('cartItems').innerHTML = list;
+      let total = cart.reduce((a,b)=>a+b.price,0);
+      document.getElementById('totalPrice').innerText = "Rp " + total.toLocaleString();
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+    function closeCart(){ document.getElementById('cartModal').style.display='none'; }
+
+    function openOrderForm(){ document.getElementById('orderModal').style.display='flex'; }
+    function closeOrder(){ document.getElementById('orderModal').style.display='none'; }
+
+    function sendWA(){
+      let nama = document.getElementById('nama').value;
+      let alamat = document.getElementById('alamat').value;
+      let pembayaran = document.getElementById('pembayaran').value;
+
+      let pesan = `Halo, saya ingin pesan:%0A`;
+      cart.forEach(i=> pesan += `- ${i.name} (Rp ${i.price})%0A`);
+      pesan += `%0ANama: ${nama}%0AAlamat: ${alamat}%0AMetode: ${pembayaran}`;
+
+      window.open("https://wa.me/6282169861289?text=" + pesan);
+    }
+  </script>
+</body>
+</html>
